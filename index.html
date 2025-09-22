@@ -3,87 +3,140 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Text to Handwriting Tool</title>
+  <title>Notebook Handwriting Editor</title>
 
-  <!-- Handwriting font from Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Homemade+Apple&display=swap" rel="stylesheet">
+  <!-- Multiple Handwriting Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Homemade+Apple&family=Indie+Flower&family=Caveat&display=swap" rel="stylesheet">
 
   <style>
     body {
       font-family: Arial, sans-serif;
-      background: #f5f8ff;
-      text-align: center;
+      background: #eef5ff;
       padding: 20px;
+      text-align: center;
     }
     h1 {
-      color: #333;
+      margin-bottom: 10px;
     }
-    textarea {
-      width: 90%;
-      height: 150px;
-      padding: 10px;
-      font-size: 16px;
-      margin-bottom: 20px;
+
+    /* Toolbar */
+    .toolbar {
+      margin-bottom: 15px;
     }
-    .preview {
-      border: 2px dashed #ccc;
-      padding: 20px;
-      background: #fff;
+    .toolbar button, .toolbar select {
+      margin: 2px;
+      padding: 8px 12px;
+      border: 1px solid #ccc;
+      background: white;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+    .toolbar button:hover {
+      background: #f0f0f0;
+    }
+
+    /* Notebook page */
+    .page {
+      width: 800px;
+      height: 1120px;
       margin: 20px auto;
-      width: 90%;
-      min-height: 200px;
-      font-family: 'Homemade Apple', cursive; /* handwriting font */
-      font-size: 24px;
-      white-space: pre-wrap;
-      text-align: left;
+      padding: 60px 50px;
+      background: repeating-linear-gradient(white, white 28px, #cce 29px);
+      box-shadow: 0 0 8px rgba(0,0,0,0.2);
+      overflow: hidden;
+      position: relative;
     }
-    button {
+
+    /* Editable text */
+    .editor {
+      width: 100%;
+      height: 100%;
+      outline: none;
+      border: none;
+      font-size: 22px;
+      line-height: 29px;
+      text-align: left;
+      font-family: 'Homemade Apple', cursive;
+      white-space: pre-wrap;
+    }
+
+    /* Download buttons */
+    .download-btns {
+      margin-top: 20px;
+    }
+    .download-btns button {
       padding: 10px 20px;
       font-size: 16px;
-      margin: 10px;
+      margin: 5px;
       cursor: pointer;
       border: none;
       background: #4cafef;
       color: white;
       border-radius: 8px;
     }
-    button:hover {
+    .download-btns button:hover {
       background: #388ac3;
     }
   </style>
 </head>
 <body>
 
-  <h1>✍️ Text to Handwriting</h1>
-  <p>Type or paste your text below. See it in handwriting style 👇</p>
+  <h1>📖 Notebook Handwriting Editor</h1>
 
-  <textarea id="textInput" placeholder="Write something..."></textarea>
-  
-  <div class="preview" id="handwritingPreview">
-    Your handwriting text will appear here...
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <button onclick="execCmd('bold')"><b>B</b></button>
+    <button onclick="execCmd('italic')"><i>I</i></button>
+    <button onclick="execCmd('underline')"><u>U</u></button>
+    <select onchange="execCmd('fontSize', this.value)">
+      <option value="3">Size</option>
+      <option value="2">Small</option>
+      <option value="3">Normal</option>
+      <option value="5">Large</option>
+      <option value="7">Huge</option>
+    </select>
+    <input type="color" onchange="execCmd('foreColor', this.value)">
+    <select onchange="changeFont(this.value)">
+      <option value="'Homemade Apple', cursive">Handwriting 1</option>
+      <option value="'Indie Flower', cursive">Handwriting 2</option>
+      <option value="'Caveat', cursive">Handwriting 3</option>
+    </select>
   </div>
 
-  <button onclick="downloadImage()">Download as Image</button>
-  <button onclick="downloadPDF()">Download as PDF</button>
+  <!-- Notebook Page -->
+  <div class="page" id="page1">
+    <div class="editor" id="editor" contenteditable="true">
+      Write your text here...
+    </div>
+  </div>
 
-  <!-- html2canvas and jsPDF libraries -->
+  <!-- Download buttons -->
+  <div class="download-btns">
+    <button onclick="downloadImage()">Download as Image</button>
+    <button onclick="downloadPDF()">Download as PDF</button>
+  </div>
+
+  <!-- Libraries -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <script>
-    const textInput = document.getElementById('textInput');
-    const preview = document.getElementById('handwritingPreview');
+    // Execute toolbar commands
+    function execCmd(command, value=null) {
+      document.execCommand(command, false, value);
+    }
 
-    // Live preview update
-    textInput.addEventListener('input', () => {
-      preview.textContent = textInput.value;
-    });
+    // Change handwriting font
+    function changeFont(font) {
+      document.getElementById("editor").style.fontFamily = font;
+    }
 
-    // Download as image
+    // Download as Image
     function downloadImage() {
-      html2canvas(preview).then(canvas => {
-        const link = document.createElement('a');
-        link.download = 'handwriting.png';
+      const page = document.getElementById("page1");
+      html2canvas(page).then(canvas => {
+        const link = document.createElement("a");
+        link.download = "handwriting.png";
         link.href = canvas.toDataURL();
         link.click();
       });
@@ -91,16 +144,17 @@
 
     // Download as PDF
     function downloadPDF() {
-      html2canvas(preview).then(canvas => {
-        const imgData = canvas.toDataURL('image/png');
+      const page = document.getElementById("page1");
+      html2canvas(page).then(canvas => {
+        const imgData = canvas.toDataURL("image/png");
         const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF('p', 'pt', 'a4');
+        const pdf = new jsPDF("p", "pt", "a4");
         const pageWidth = pdf.internal.pageSize.getWidth();
         const pageHeight = pdf.internal.pageSize.getHeight();
         const imgWidth = pageWidth - 40;
         const imgHeight = canvas.height * imgWidth / canvas.width;
-        pdf.addImage(imgData, 'PNG', 20, 20, imgWidth, imgHeight);
-        pdf.save('handwriting.pdf');
+        pdf.addImage(imgData, "PNG", 20, 20, imgWidth, imgHeight);
+        pdf.save("handwriting.pdf");
       });
     }
   </script>
